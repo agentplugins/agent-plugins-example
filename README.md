@@ -1,6 +1,6 @@
 # Agent Plugins Example
 
-A copyable reference package for the [Agent Plugins Specification v1.0.0](https://agent-plugins.org/specification).
+A copyable reference package for the [Agent Plugins Specification v1.1](https://agent-plugins.org/specification).
 
 This repository demonstrates the portable core and includes an Agent Skill that helps migrate existing plugins from client-specific formats. It is a reference example, not a substitute for the normative specification; if they differ, the specification wins.
 
@@ -24,44 +24,43 @@ The smallest valid plugin needs only `plugin.json`. This example includes a skil
 
 ## The portable core
 
-Agent Plugins v1 defines two portable component types:
+Agent Plugins defines three portable component types:
 
-- Agent Skills under immediate child directories of `skills/`.
-- MCP servers in an optional root `mcp.json` using the matching v1.0.0 MCP schema.
+- [Agent Skills](https://agent-plugins.org/plugin-authors/skills) in immediate child directories of `skills/`.
+- [MCP servers](https://agent-plugins.org/plugin-authors/mcp-servers) in `mcp.json` at the plugin root.
+- [Hooks](https://agent-plugins.org/plugin-authors/hooks) in `hooks.json` at the plugin root.
 
-The root `plugin.json` schema is closed. Do not add `hooks`, `agents`, `commands`, `mcpServers`, `lspServers`, or arbitrary client fields at its top level. Put portable MCP configuration in `mcp.json` and client-owned manifest data inside `extensions`.
+The [plugin manifest](https://agent-plugins.org/plugin-authors/manifest) schema is closed. Do not add `hooks`, `agents`, `commands`, `mcpServers`, `lspServers`, or arbitrary client fields at its top level.
 
-See the authoritative documentation for the [plugin manifest](https://agent-plugins.org/plugin-authors/manifest), [skills](https://agent-plugins.org/plugin-authors/skills), [MCP servers](https://agent-plugins.org/plugin-authors/mcp-servers), and [client extensions](https://agent-plugins.org/plugin-authors/client-extensions).
+## Add an extension
 
-## Add client-specific capabilities safely
+[Extensions](https://agent-plugins.org/plugin-authors/extensions) can be specific to one client or shared by multiple clients or tools. An extension can define files, data, or both.
 
-Hooks and similar capabilities are not portable v1 components. A client can add them through a reverse-domain extension namespace it owns and documents:
+Put extension files in a top-level directory named for the extension's reverse-domain namespace:
 
 ```text
-your-plugin/
+example-plugin/
 ├── plugin.json
 ├── skills/
-├── mcp.json                            # Optional portable MCP configuration
-└── com.vendor.client/                  # Optional client extension
-    └── hooks/
-        └── hooks.json
+└── com.example.extension/
+    └── config.json
 ```
 
-If a client uses both manifest data and files, `plugin.json` can contain an extension object:
+Use the same namespace for extension data in `plugin.json`:
 
 ```json
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "your-plugin",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "example-plugin",
   "extensions": {
-    "com.vendor.client": {
-      "settingDefinedByThatClient": true
+    "com.example.extension": {
+      "setting": true
     }
   }
 }
 ```
 
-`com.vendor.client` is illustrative. Use only a namespace and fields documented by the client that owns them. Other clients ignore an extension they do not implement, leaving the portable skills and MCP configuration usable.
+`com.example.extension` is illustrative. Use the namespace and formats defined by the extension. Clients ignore extensions they do not implement.
 
 ## Migrate without breaking the existing plugin
 
@@ -70,8 +69,9 @@ Use an additive migration:
 1. Add and validate the root `plugin.json` without deleting working platform files.
 2. Move or copy reusable skills into `skills/<skill-name>/SKILL.md`.
 3. Convert portable MCP servers to root `mcp.json` with explicit transport types.
-4. Keep hooks, agents, commands, LSP, UI, and marketplace metadata in a client extension or a separate compatibility package required by that platform.
-5. Test the portable core and every supported client package before removing legacy files.
+4. Map supported hooks to their events in `hooks.json`.
+5. Keep client-specific behavior in an extension or a separate compatibility package.
+6. Test the portable core and every supported client package before removing legacy files.
 
 The included [`migrate-agent-plugin` skill](skills/migrate-agent-plugin/SKILL.md) contains the full migration workflow, artifact mapping, extension strategy, and validation checklist.
 
@@ -80,8 +80,8 @@ The included [`migrate-agent-plugin` skill](skills/migrate-agent-plugin/SKILL.md
 1. Copy this directory and rename it to match your plugin.
 2. Update `name`, `version`, `description`, `author`, and other allowed metadata in `plugin.json`.
 3. Replace the example skill or add more immediate children under `skills/`.
-4. Add `mcp.json` only if the plugin provides MCP servers.
-5. Add client extensions only for namespaces implemented by your target clients.
+4. Add `mcp.json` for MCP servers or `hooks.json` for hooks as needed.
+5. Add extensions only for namespaces implemented by your target clients.
 6. Validate paths, schemas, skills, and each supported client integration.
 
 The directory name and manifest name do not have to match under the portable specification, but keeping them identical is strongly recommended for predictable packaging and discovery.
