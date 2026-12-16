@@ -4,14 +4,15 @@
 
 - [ ] `plugin.json` is a regular file at the plugin root.
 - [ ] Every packaged or resolved path remains inside the plugin root.
+- [ ] Root `assets/`, if present, contains only plugin icons such as `icon.png`.
 - [ ] Symlinks, junctions, and reparse points do not escape the package.
 - [ ] No credentials, tokens, or private keys are embedded in the package.
 
 ## Manifest
 
-- [ ] `$schema` is `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`.
-- [ ] `name` satisfies the v1 length and character rules.
-- [ ] Only `$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, and `extensions` appear at the top level.
+- [ ] `$schema` is `https://agent-plugins.org/schemas/1.1.0/plugin.schema.json`.
+- [ ] `name` satisfies the length and character rules.
+- [ ] Only `$schema`, `name`, `displayName`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `privacyPolicyUrl`, `termsOfServiceUrl`, `keywords`, and `extensions` appear at the top level.
 - [ ] Every `extensions` member is an object keyed by a reverse-domain namespace.
 - [ ] Optional metadata has the type required by the schema.
 
@@ -26,7 +27,7 @@
 
 ## MCP, when present
 
-- [ ] Root `mcp.json` uses `https://agent-plugins.org/schemas/1.0.0/mcp.schema.json`.
+- [ ] Root `mcp.json` uses `https://agent-plugins.org/schemas/1.1.0/mcp.schema.json`.
 - [ ] Its specification version matches `plugin.json`.
 - [ ] Every server declares exactly one supported transport variant.
 - [ ] `command` is one executable token, not a shell command string.
@@ -34,10 +35,15 @@
 - [ ] `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` appear only in fields where expansion is defined.
 - [ ] Remote non-loopback URLs use HTTPS and contain no embedded credentials.
 
+## Hooks, when present
+
+- [ ] Root `hooks.json` validates against `https://agent-plugins.org/schemas/1.1.0/hooks.schema.json`.
+- [ ] Each handler follows the input and output rules for its event.
+
 ## Client compatibility
 
-- [ ] Every client extension uses a namespace implemented and documented by its owning client.
-- [ ] Hooks, agents, commands, LSP, UI, and marketplace metadata are not presented as portable v1 components.
+- [ ] Each extension uses its documented namespace and is implemented by the intended clients.
+- [ ] Agents, commands, LSP, UI, and marketplace metadata are not presented as portable components.
 - [ ] A compatibility package remains available for clients that still require a legacy layout.
 - [ ] Portable and legacy manifests are generated from one metadata source where practical.
 - [ ] Installation, update, rollback, and behavior smoke tests pass for every supported client.
